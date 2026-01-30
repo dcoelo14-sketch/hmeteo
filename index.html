@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Météo heure par heure by COELOD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #020617;
+      color: #e5e7eb;
+    }
+    header {
+      padding: 1rem;
+      background: #0f172a;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .search-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .search-row input {
+      flex: 1;
+      padding: 0.5rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+    }
+    .search-row button {
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      background: #2563eb;
+      color: #e5e7eb;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .search-row button:active {
+      transform: scale(0.97);
+    }
+    .subtitle {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    main {
+      padding: 0.75rem 0.5rem 1rem;
+    }
+    .city-info {
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      color: #93c5fd;
+    }
+    .hours-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  max-height: calc(100vh - 180px); /* Ajuste selon ton header */
+  padding-right: 5rem;
+  padding-left: 5rem;
+  scroll-behavior: smooth;
+}
+
+    .hours-strip::-webkit-scrollbar {
+      height: 6px;
+    }
+    .hours-strip::-webkit-scrollbar-track {
+      background: #020617;
+    }
+    .hours-strip::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 999px;
+    }
+    .card {
+      min-width: 120px;
+      background: #020617;
+      border-radius: 12px;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex-shrink: 0;
+    }
+    .card-time {
+      font-size: 1rem;
+      color: #9ca3af;
+    }
+    .card-temp {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      color: #9ca3af;
+    }
+    .icon-wrap {
+      width: 40px;
+      height: 40px;
+    }
+    svg.weather-icon {
+      width: 40px;
+      height: 40px;
+    }
+    .status {
+      font-size: 1rem;
+      color: #9ca3af;
+      margin-top: 0.3rem;
+    }
+	.card-date {
+  font-size: 1rem;
+  color: #60a5fa;
+}
+
+  </style>
+</head>
+<body>
+  <!-- Sprite SVG caché -->
+  <svg width="0" height="0" style="position:absolute;visibility:hidden">
+    <symbol id="icon-clear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="5" fill="#facc15"/>
+    </symbol>
+    <symbol id="icon-partly" viewBox="0 0 24 24">
+      <circle cx="9" cy="10" r="4" fill="#facc15"/>
+      <rect x="8" y="12" width="10" height="6" rx="3" fill="#e5e7eb"/>
+    </symbol>
+    <symbol id="icon-cloud" viewBox="0 0 24 24">
+      <rect x="6" y="10" width="12" height="7" rx="3.5" fill="#e5e7eb"/>
+    </symbol>
+    <symbol id="icon-rain" viewBox="0 0 24 24">
+      <rect x="6" y="9" width="12" height="6" rx="3" fill="#e5e7eb"/>
+      <line x1="9" y1="16" x2="7" y2="20" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="13" y1="16" x2="11" y2="20" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="17" y1="16" x2="15" y2="20" stroke="#38bdf8" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="icon-snow" viewBox="0 0 24 24">
+      <circle cx="12" cy="11" r="3.5" fill="#e5e7eb"/>
+      <circle cx="9" cy="17" r="1" fill="#e5e7eb"/>
+      <circle cx="12" cy="18.5" r="1" fill="#e5e7eb"/>
+      <circle cx="15" cy="17" r="1" fill="#e5e7eb"/>
+    </symbol>
+    <symbol id="icon-storm" viewBox="0 0 24 24">
+      <rect x="6" y="8" width="12" height="6" rx="3" fill="#e5e7eb"/>
+      <polygon points="11,14 9,20 13,16 15,20" fill="#facc15"/>
+    </symbol>
+    <symbol id="icon-fog" viewBox="0 0 24 24">
+      <rect x="5" y="9" width="14" height="3" rx="1.5" fill="#e5e7eb"/>
+      <rect x="4" y="14" width="16" height="2" rx="1" fill="#9ca3af"/>
+      <rect x="6" y="17" width="12" height="2" rx="1" fill="#9ca3af"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <h1>Météo heure par heure</h1>
+    <div class="search-row">
+      <input id="cityInput" type="text" placeholder="Ville (ex : Ernée)" value="Ernée">
+      <button id="searchBtn">OK</button>
+    </div>
+    <div class="subtitle">Données : Open‑Meteo – vent multiplié par 2</div>
+  </header>
+
+  <main>
+    <div class="city-info" id="cityInfo"></div>
+    <div class="hours-strip" id="hoursStrip"></div>
+    <div class="status" id="status"></div>
+  </main>
+
+  <script>
+    const cityInput = document.getElementById("cityInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const hoursStrip = document.getElementById("hoursStrip");
+    const cityInfo = document.getElementById("cityInfo");
+    const statusEl = document.getElementById("status");
+
+    const iconMap = (code) => {
+      if (code === 0) return "icon-clear";
+      if (code === 1 || code === 2) return "icon-partly";
+      if (code === 3) return "icon-cloud";
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "icon-rain";
+      if (code >= 71 && code <= 77) return "icon-snow";
+      if (code === 45 || code === 48) return "icon-fog";
+      if (code >= 95) return "icon-storm";
+      return "icon-cloud";
+    };
+
+    async function fetchCity(name) {
+      statusEl.textContent = "Recherche de la ville…";
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=fr&format=json`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.results || data.results.length === 0) {
+        throw new Error("Ville introuvable");
+      }
+      return data.results[0];
+    }
+
+    async function fetchForecast(lat, lon, timezone) {
+      statusEl.textContent = "Récupération des prévisions…";
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation,weathercode,windspeed_10m&timezone=${encodeURIComponent(timezone || "Europe/Paris")}`;
+      const res = await fetch(url);
+      return res.json();
+    }
+
+    function renderForecast(data) {
+      hoursStrip.innerHTML = "";
+      const h = data.hourly;
+   const now = new Date();
+const weekdayNames = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
+for (let i = 0; i < h.time.length; i++) {
+
+  const iso = h.time[i];
+  const entryDate = new Date(iso);
+
+  // 🔥 Ignore les heures déjà passées
+  if (entryDate < now) continue;
+
+  const [fullDate, fullTime] = iso.split("T");
+  const time = fullTime.slice(0, 5);
+  const date = fullDate.slice(8, 10) + "/" + fullDate.slice(5, 7);
+  const weekday = weekdayNames[entryDate.getDay()];
+
+  const temp = h.temperature_2m[i];
+  const rain = h.precipitation[i];
+  const wind = h.windspeed_10m[i] * 2;
+  const code = h.weathercode[i];
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const iconId = iconMap(code);
+  const iconDiv = document.createElement("div");
+  iconDiv.className = "icon-wrap";
+  iconDiv.innerHTML = `<svg class="weather-icon"><use href="#${iconId}"></use></svg>`;
+
+  const weekdayEl = document.createElement("div");
+  weekdayEl.className = "card-weekday";
+  weekdayEl.textContent = weekday;
+
+  const dateEl = document.createElement("div");
+  dateEl.className = "card-date";
+  dateEl.textContent = date;
+
+  const timeEl = document.createElement("div");
+  timeEl.className = "card-time";
+  timeEl.textContent = time;
+
+  const tempEl = document.createElement("div");
+  tempEl.className = "card-temp";
+  tempEl.textContent = `${temp}°C`;
+
+  const row1 = document.createElement("div");
+  row1.className = "card-row";
+  row1.innerHTML = `<span>Pluie</span><span>${rain} mm</span>`;
+
+  const row2 = document.createElement("div");
+  row2.className = "card-row";
+  row2.innerHTML = `<span>Vent</span><span>${wind} km/h</span>`;
+
+  card.appendChild(iconDiv);
+  card.appendChild(weekdayEl);
+  card.appendChild(dateEl);
+  card.appendChild(timeEl);
+  card.appendChild(tempEl);
+  card.appendChild(row1);
+  card.appendChild(row2);
+
+  hoursStrip.appendChild(card);
+}
+
+
+      statusEl.textContent = "";
+    }
+
+    async function loadCity(name) {
+      try {
+        statusEl.textContent = "";
+        const city = await fetchCity(name);
+        cityInfo.textContent = `${city.name} (${city.country_code}) – lat ${city.latitude.toFixed(2)}, lon ${city.longitude.toFixed(2)}`;
+        const forecast = await fetchForecast(city.latitude, city.longitude, city.timezone);
+        renderForecast(forecast);
+      } catch (e) {
+        statusEl.textContent = e.message || "Erreur de chargement";
+        hoursStrip.innerHTML = "";
+        cityInfo.textContent = "";
+      }
+    }
+
+    searchBtn.addEventListener("click", () => {
+      const name = cityInput.value.trim();
+      if (name) loadCity(name);
+    });
+
+    cityInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const name = cityInput.value.trim();
+        if (name) loadCity(name);
+      }
+    });
+
+    // Chargement initial
+    loadCity("Ernée");
+
+    // PWA : enregistrement du service worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
